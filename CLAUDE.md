@@ -59,11 +59,12 @@ Cada módulo de negocio sigue: `core/models/<x>.model.ts` + `features/<x>/<x>.se
 
 ## Verificación
 
-- **Backend:** `php -l` + `php artisan route:list` + `php artisan test` (222 tests; los de la API viven en `tests/Feature/Api/`). Las pruebas usan SQLite en memoria.
+- **Backend:** `php -l` + `php artisan route:list` + `php artisan test` (222 tests; los de la API viven en `tests/Feature/Api/`) + `npm run build` en `pharmacy-app/` si cambiaron sus assets (Vite). Las pruebas usan SQLite en memoria.
 - **Frontend:** `npm run build -- --configuration development` + `npm run test:unit` (59 pruebas). E2E: harness **versionado** `npm run e2e` (6 escenarios; `global-setup`/`teardown` crean y borran usuario demo + productos `E2E-*`). En headless el click sobre `button[type=submit]` no siempre propaga; usar `form.requestSubmit()` o `window.ng.getComponent(host)`. Para smoke ad-hoc, limpiar datos y artefactos temporales.
+- **Dependencias:** si cambiaron, además `composer audit --locked` (en `pharmacy-app/`) y `npm audit` (en `pharmacy-app/` y `pharmacy-frontend/`).
 
 ## Git
 
-- Rama principal: `production` (antes `master`; renombrada). La migración Angular ya fue integrada; no asumas una rama de trabajo sin verificar `git branch --show-current`.
+- Rama principal: `production`. Antes de trabajar, verifica la rama actual con `git branch --show-current`; no asumas una rama de trabajo.
 - Conventional Commits en español. **No** incluir footer "Generated with Claude Code" ni "Co-Authored-By".
 - Escanear secretos antes de commitear; `.env` está ignorado.

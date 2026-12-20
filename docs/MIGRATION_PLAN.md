@@ -62,11 +62,8 @@ cubre la funcionalidad del Livewire.
 1. **Pulido final:** estados de carga/skeleton consistentes, responsive del POS y
    tablas en móvil, selección de cliente existente en el POS (hoy es texto libre),
    `fileReplacements` en `angular.json` para un `environment.prod` real.
-2. **Tests:** unit Karma/Jasmine de servicios + `BarChart`, tests de API (Pest) y E2E
-   Playwright versionado (`pharmacy-frontend/e2e/`, config `e2e` → :8001) cubriendo
-   login + flujos críticos (Caja, POS con PDF y anulación, Devoluciones), con datos
-   aislados (`E2E-*`) y teardown completo. Pendiente: cobertura E2E de descuentos por
-   línea y casos negativos.
+2. **Tests:** cobertura E2E de descuentos por línea y casos negativos (la base unit,
+   API y E2E ya existe; ver § Verificación en CLAUDE.md).
 3. Eventual **retiro del Livewire** una vez el frontend cubra todo.
 
 ## 4. Cómo levantar el entorno (para probar)
@@ -102,12 +99,9 @@ NG_CLI_ANALYTICS=false npx ng serve --configuration e2e --port 4200
 
 ## 6. Verificación antes de cerrar cada módulo
 
-1. `npm run build -- --configuration development` sin warnings.
-2. `npm run test:unit` con 59 pruebas verdes.
-3. `npm run e2e`: login → operar el módulo contra datos temporales.
-   En headless usar `form.requestSubmit()` o `window.ng.getComponent(host)` para
-   conducir el componente (el click sobre submit no siempre propaga).
-4. Limpiar datos/usuarios/tokens de prueba; el teardown debe confirmar cero residuos.
-5. Confirmar que petlab sigue vivo en :8000 y que no se colaron artefactos
-   (`.playwright-mcp`, `*.png`) — ya están en `.gitignore`.
-6. Commit + push a la rama autorizada.
+1. Correr la verificación de [CLAUDE.md § Verificación](../CLAUDE.md#verificación);
+   el build de desarrollo debe salir sin warnings.
+2. Limpiar datos/usuarios/tokens de prueba; el teardown debe confirmar cero residuos.
+3. Confirmar que petlab sigue vivo en :8000 y que no se colaron artefactos
+   (`.playwright-mcp/` está en `.gitignore`; las capturas `*.png` sueltas no: bórralas antes de commitear).
+4. Commit y push solo con autorización explícita del dueño, a la rama que autorice.

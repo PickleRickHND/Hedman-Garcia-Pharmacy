@@ -14,23 +14,9 @@ Reglas de entorno:
 - Para pruebas usa Laravel en 8001 y Angular con la configuración `e2e` en 4200.
 - Configura MySQL y cualquier credencial únicamente mediante archivos `.env` ignorados.
 - El E2E versionado crea y elimina sus propios usuarios y productos temporales.
-- No ejecutes migraciones ni modifiques datos sin autorización explícita.
+- `php artisan migrate*`, `php artisan db:seed` y cualquier escritura en MySQL fuera del harness E2E requieren autorización explícita.
 
-Antes de cerrar cambios ejecuta:
-
-```bash
-cd pharmacy-app
-composer audit --locked
-php artisan test
-npm run build
-npm audit
-
-cd ../pharmacy-frontend
-npm run build -- --configuration development
-npm run test:unit
-npm run e2e
-npm audit
-```
+Antes de cerrar cambios, ejecuta la verificación de `CLAUDE.md` § Verificación (incluye los audits cuando cambian dependencias).
 
 Trabaja en español, usa Conventional Commits y presenta un plan antes de cambios estructurales.
 

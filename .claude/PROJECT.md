@@ -2,7 +2,7 @@
 
 ## Technology refresh, 2026-08-30
 
-Status: locally complete; commit and push pending owner authorization.
+Status: committed in `890855a` (2026-08-30). Push only with the owner's authorization.
 
 ### Runtime and dependencies
 
@@ -41,4 +41,4 @@ The workstation PHP configuration still declares deprecated session INI settings
 
 ### Rollback
 
-Before commit, restore the tracked diff. After publication, revert the technology-refresh commit. Dependency and configuration changes are additive to source control and do not mutate production data.
+Revert commit `890855a`. Dependency and configuration changes are additive to source control and do not mutate production data.
