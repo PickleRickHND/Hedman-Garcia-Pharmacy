@@ -87,6 +87,7 @@ it('rechaza un archivo que no es imagen', function () {
 it('guarda el snapshot de la imagen del producto en el item de factura', function () {
     $this->seed(PaymentMethodSeeder::class);
     $seller = createUserWithRole('Cajero');
+    $this->actingAs($seller);
     $product = Product::factory()->create(['stock' => 10, 'image_path' => 'products/sku-test.png']);
 
     $invoice = app(BillingService::class)->issueInvoice(
@@ -102,6 +103,7 @@ it('guarda el snapshot de la imagen del producto en el item de factura', functio
 it('descarga el PDF de la factura con status 200', function () {
     $this->seed(PaymentMethodSeeder::class);
     $admin = createUserWithRole('Administrador');
+    $this->actingAs($admin);
     $product = Product::factory()->create(['stock' => 10, 'image_path' => 'products/sku-test.png']);
 
     $invoice = app(BillingService::class)->issueInvoice(
