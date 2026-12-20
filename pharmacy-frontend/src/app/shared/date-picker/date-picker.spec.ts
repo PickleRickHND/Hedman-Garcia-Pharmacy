@@ -29,7 +29,7 @@ describe('DatePickerComponent', () => {
 
   it('emite ISO al elegir un día (CVA write)', () => {
     cmp.writeValue('2026-06-15');
-    const onChange = jasmine.createSpy('onChange');
+    const onChange = vi.fn().mockName('onChange');
     const emitted: string[] = [];
     cmp.registerOnChange(onChange);
     cmp.valueChange.subscribe((v) => emitted.push(v));
@@ -42,7 +42,7 @@ describe('DatePickerComponent', () => {
   });
 
   it('parsea texto dd/mm/yyyy a ISO', () => {
-    const onChange = jasmine.createSpy('onChange');
+    const onChange = vi.fn().mockName('onChange');
     cmp.registerOnChange(onChange);
     const input = document.createElement('input');
     input.value = '29/06/2026';
@@ -64,13 +64,13 @@ describe('DatePickerComponent', () => {
     fixture.detectChanges();
     const before = cmp.grid().find((c) => c.iso === '2026-06-05');
     const inside = cmp.grid().find((c) => c.iso === '2026-06-15');
-    expect(before?.disabled).toBeTrue();
-    expect(inside?.disabled).toBeFalse();
+    expect(before?.disabled).toBe(true);
+    expect(inside?.disabled).toBe(false);
   });
 
   it('permite vaciar cuando nullable=true', () => {
     cmp.writeValue('2026-06-15');
-    const onChange = jasmine.createSpy('onChange');
+    const onChange = vi.fn().mockName('onChange');
     cmp.registerOnChange(onChange);
     cmp.clear();
     expect(onChange).toHaveBeenCalledWith('');
@@ -80,7 +80,7 @@ describe('DatePickerComponent', () => {
   it('no vacía cuando nullable=false', () => {
     ref.setInput('nullable', false);
     cmp.writeValue('2026-06-15');
-    const onChange = jasmine.createSpy('onChange');
+    const onChange = vi.fn().mockName('onChange');
     cmp.registerOnChange(onChange);
     cmp.clear();
     expect(onChange).not.toHaveBeenCalled();

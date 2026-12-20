@@ -38,8 +38,8 @@ describe('UserAdminService', () => {
     service.list({}).subscribe();
 
     const req = httpMock.expectOne((r) => r.url === `${base}/users`);
-    expect(req.request.params.has('search')).toBeFalse();
-    expect(req.request.params.has('role')).toBeFalse();
+    expect(req.request.params.has('search')).toBe(false);
+    expect(req.request.params.has('role')).toBe(false);
     expect(req.request.params.get('per_page')).toBe('12');
     req.flush({ data: [], links: {}, meta: {} });
   });

@@ -29,7 +29,7 @@ describe('SelectComponent', () => {
     setOptions(NUM_OPTS);
     cmp.writeValue(2);
     expect(cmp.selectedLabel()).toBe('Dos');
-    expect(cmp.isSelected(2)).toBeTrue();
+    expect(cmp.isSelected(2)).toBe(true);
   });
 
   it('coerciona el valor entrante según valueType="number"', () => {
@@ -42,7 +42,7 @@ describe('SelectComponent', () => {
   it('emite el valor con su tipo original al seleccionar (number, no string)', () => {
     ref.setInput('valueType', 'number');
     setOptions(NUM_OPTS);
-    const onChange = jasmine.createSpy('onChange');
+    const onChange = vi.fn().mockName('onChange');
     const emitted: unknown[] = [];
     cmp.registerOnChange(onChange);
     cmp.valueChange.subscribe((v) => emitted.push(v));
@@ -57,7 +57,7 @@ describe('SelectComponent', () => {
   it('no convierte cuando valueType="string"', () => {
     ref.setInput('valueType', 'string');
     setOptions([{ value: 'Administrador', label: 'Administrador' }]);
-    const onChange = jasmine.createSpy('onChange');
+    const onChange = vi.fn().mockName('onChange');
     cmp.registerOnChange(onChange);
     cmp.selectOption({ value: 'Administrador', label: 'Administrador' });
     expect(onChange).toHaveBeenCalledWith('Administrador');
@@ -66,14 +66,14 @@ describe('SelectComponent', () => {
   it('activa la búsqueda automáticamente cuando supera el umbral', () => {
     const many = Array.from({ length: 10 }, (_, i) => ({ value: i, label: `Opción ${i}` }));
     setOptions(many);
-    expect(cmp.effectiveSearchable()).toBeTrue();
+    expect(cmp.effectiveSearchable()).toBe(true);
   });
 
   it('respeta searchable=false aunque haya muchas opciones', () => {
     ref.setInput('searchable', false);
     const many = Array.from({ length: 20 }, (_, i) => ({ value: i, label: `Opción ${i}` }));
     setOptions(many);
-    expect(cmp.effectiveSearchable()).toBeFalse();
+    expect(cmp.effectiveSearchable()).toBe(false);
   });
 
   it('filtra ignorando mayúsculas y acentos', () => {
@@ -88,19 +88,19 @@ describe('SelectComponent', () => {
 
   it('selecciona la opción activa con Enter', () => {
     setOptions(NUM_OPTS);
-    const onChange = jasmine.createSpy('onChange');
+    const onChange = vi.fn().mockName('onChange');
     cmp.registerOnChange(onChange);
     cmp.openPanel();
     cmp.activeIndex.set(1);
     cmp.onSearchKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
     expect(onChange).toHaveBeenCalledWith(2);
-    expect(cmp.open()).toBeFalse();
+    expect(cmp.open()).toBe(false);
   });
 
   it('limpia la selección emitiendo null', () => {
     setOptions(NUM_OPTS);
     cmp.writeValue(2);
-    const onChange = jasmine.createSpy('onChange');
+    const onChange = vi.fn().mockName('onChange');
     cmp.registerOnChange(onChange);
     cmp.clear(new MouseEvent('click'));
     expect(onChange).toHaveBeenCalledWith(null);
@@ -112,7 +112,7 @@ describe('SelectComponent', () => {
     ref.setInput('ariaLabel', 'Categoría');
     setOptions(NUM_OPTS);
     const trigger = fixture.nativeElement.querySelector('.select__trigger') as HTMLElement;
-    expect(trigger.classList.contains('is-invalid')).toBeTrue();
+    expect(trigger.classList.contains('is-invalid')).toBe(true);
     expect(trigger.getAttribute('aria-label')).toBe('Categoría');
   });
 
@@ -120,6 +120,6 @@ describe('SelectComponent', () => {
     setOptions(NUM_OPTS);
     cmp.setDisabledState(true);
     cmp.openPanel();
-    expect(cmp.open()).toBeFalse();
+    expect(cmp.open()).toBe(false);
   });
 });
