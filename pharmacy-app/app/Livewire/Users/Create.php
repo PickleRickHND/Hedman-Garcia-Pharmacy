@@ -19,10 +19,15 @@ use Spatie\Permission\Models\Role;
 class Create extends Component
 {
     public string $name = '';
+
     public string $email = '';
+
     public string $password = '';
+
     public string $password_confirmation = '';
+
     public string $role = '';
+
     public bool $must_change_password = true;
 
     public function mount(): void

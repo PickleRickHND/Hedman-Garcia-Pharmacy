@@ -18,8 +18,7 @@ class PasswordResetCodeNotification extends Notification
     public function __construct(
         public readonly string $code,
         public readonly int $ttlMinutes,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<int, string>

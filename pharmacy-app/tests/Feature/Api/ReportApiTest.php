@@ -2,6 +2,7 @@
 
 use App\Models\PaymentMethod;
 use App\Models\Product;
+use App\Models\User;
 use App\Services\BillingService;
 use Database\Seeders\PaymentMethodSeeder;
 
@@ -10,7 +11,7 @@ beforeEach(function () {
 });
 
 /** Emite una factura real para poblar los reportes. */
-function seedSale(App\Models\User $seller, int $quantity = 2, float $price = 100): Product
+function seedSale(User $seller, int $quantity = 2, float $price = 100): Product
 {
     $product = Product::factory()->create(['price' => $price, 'stock' => 100]);
 

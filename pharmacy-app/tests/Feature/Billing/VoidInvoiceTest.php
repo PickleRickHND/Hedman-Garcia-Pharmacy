@@ -1,11 +1,13 @@
 <?php
 
+use App\Livewire\Billing\Show;
 use App\Models\Invoice;
 use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Models\StockMovement;
 use App\Services\BillingService;
 use Database\Seeders\PaymentMethodSeeder;
+use Livewire\Livewire;
 
 beforeEach(function () {
     $this->seed(PaymentMethodSeeder::class);
@@ -74,7 +76,7 @@ it('admin can void via UI', function () {
     $admin = loginAs('Administrador');
     $invoice = createInvoiceForVoidTest(50, 2);
 
-    \Livewire\Livewire::test(\App\Livewire\Billing\Show::class, ['invoice' => $invoice])
+    Livewire::test(Show::class, ['invoice' => $invoice])
         ->call('openVoidModal')
         ->set('voidReason', 'Cliente pidió anular')
         ->call('confirmVoid')
@@ -94,7 +96,7 @@ it('cashier cannot void invoice', function () {
         paymentMethod: PaymentMethod::first(),
     );
 
-    \Livewire\Livewire::test(\App\Livewire\Billing\Show::class, ['invoice' => $invoice])
+    Livewire::test(Show::class, ['invoice' => $invoice])
         ->call('openVoidModal')
         ->assertForbidden();
 });

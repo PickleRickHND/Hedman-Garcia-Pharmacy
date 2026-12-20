@@ -16,6 +16,7 @@ use Livewire\Component;
 class ChangePasswordRequired extends Component
 {
     public string $password = '';
+
     public string $password_confirmation = '';
 
     public function mount(): void

@@ -18,17 +18,29 @@ use Livewire\Component;
 class Edit extends Component
 {
     public Product $product;
+
     public string $sku = '';
+
     public string $name = '';
+
     public string $description = '';
+
     public int $stock = 0;
+
     public string $price = '';
+
     public ?string $expiration_date = null;
+
     public string $presentation = '';
+
     public string $administration_form = '';
+
     public string $storage = '';
+
     public string $packaging = '';
+
     public ?int $category_id = null;
+
     public ?int $supplier_id = null;
 
     public function mount(Product $product): void
@@ -74,7 +86,7 @@ class Edit extends Component
 
         $this->product->update($validated);
 
-        session()->flash('products.flash', "Producto actualizado.");
+        session()->flash('products.flash', 'Producto actualizado.');
 
         return redirect()->route('products.index');
     }

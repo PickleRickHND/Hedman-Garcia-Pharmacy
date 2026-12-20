@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Models\CashRegister;
 use App\Models\Invoice;
+use App\Models\PaymentMethod;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -81,7 +82,7 @@ class CashRegisterService
         static $cache = [];
 
         if (! isset($cache[$name])) {
-            $cache[$name] = \App\Models\PaymentMethod::where('name', $name)->value('id');
+            $cache[$name] = PaymentMethod::where('name', $name)->value('id');
         }
 
         return $cache[$name];

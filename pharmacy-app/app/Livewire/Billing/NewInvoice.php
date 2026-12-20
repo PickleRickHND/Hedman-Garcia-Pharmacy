@@ -20,11 +20,17 @@ use RuntimeException;
 class NewInvoice extends Component
 {
     public string $search = '';
+
     public string $customer_name = '';
+
     public ?string $customer_rtn = null;
+
     public ?int $payment_method_id = null;
+
     public ?int $customer_id = null;
+
     public string $customerSearch = '';
+
     public bool $showCustomerDropdown = false;
 
     /**
@@ -33,6 +39,7 @@ class NewInvoice extends Component
     public array $items = [];
 
     public ?string $flashMessage = null;
+
     public ?string $flashVariant = null;
 
     public function mount(): void
@@ -51,6 +58,7 @@ class NewInvoice extends Component
         if ($product->stock === 0) {
             $this->flashVariant = 'danger';
             $this->flashMessage = "«{$product->name}» sin stock disponible.";
+
             return;
         }
 
@@ -60,6 +68,7 @@ class NewInvoice extends Component
                     $this->items[$index]['quantity']++;
                 }
                 $this->search = '';
+
                 return;
             }
         }
@@ -189,6 +198,7 @@ class NewInvoice extends Component
         } catch (RuntimeException $e) {
             $this->flashVariant = 'danger';
             $this->flashMessage = $e->getMessage();
+
             return;
         }
 

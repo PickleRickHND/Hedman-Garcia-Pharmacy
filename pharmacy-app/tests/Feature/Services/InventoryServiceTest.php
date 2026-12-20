@@ -10,7 +10,7 @@ beforeEach(function () {
 
 it('decrements stock correctly', function () {
     $product = Product::factory()->create(['stock' => 50]);
-    $service = new InventoryService();
+    $service = new InventoryService;
 
     $updated = $service->decrement($product, 10);
 
@@ -20,7 +20,7 @@ it('decrements stock correctly', function () {
 
 it('increments stock correctly', function () {
     $product = Product::factory()->create(['stock' => 50]);
-    $service = new InventoryService();
+    $service = new InventoryService;
 
     $updated = $service->increment($product, 25);
 
@@ -30,21 +30,21 @@ it('increments stock correctly', function () {
 
 it('throws when decrementing below zero', function () {
     $product = Product::factory()->create(['stock' => 5]);
-    $service = new InventoryService();
+    $service = new InventoryService;
 
     $service->decrement($product, 10);
 })->throws(RuntimeException::class, 'Stock insuficiente');
 
 it('rejects zero delta', function () {
     $product = Product::factory()->create(['stock' => 5]);
-    $service = new InventoryService();
+    $service = new InventoryService;
 
     $service->adjustStock($product, 0);
 })->throws(InvalidArgumentException::class);
 
 it('rejects negative quantity on decrement', function () {
     $product = Product::factory()->create(['stock' => 10]);
-    $service = new InventoryService();
+    $service = new InventoryService;
 
     $service->decrement($product, -1);
 })->throws(InvalidArgumentException::class);

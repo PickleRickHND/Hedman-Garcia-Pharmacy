@@ -16,11 +16,17 @@ use Livewire\Component;
 class Edit extends Component
 {
     public Customer $customer;
+
     public string $name = '';
+
     public string $rtn = '';
+
     public string $phone = '';
+
     public string $email = '';
+
     public string $address = '';
+
     public string $notes = '';
 
     public function mount(Customer $customer): void

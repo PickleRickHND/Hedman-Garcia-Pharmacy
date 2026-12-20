@@ -17,9 +17,13 @@ use RuntimeException;
 class Close extends Component
 {
     public CashRegister $register;
+
     public string $actualAmount = '0';
+
     public string $notes = '';
+
     public ?string $flashMessage = null;
+
     public ?string $flashVariant = null;
 
     public function mount(CashRegister $register): void
@@ -44,6 +48,7 @@ class Close extends Component
         } catch (RuntimeException $e) {
             $this->flashVariant = 'danger';
             $this->flashMessage = $e->getMessage();
+
             return;
         }
 

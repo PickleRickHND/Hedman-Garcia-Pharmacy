@@ -17,6 +17,7 @@ use Livewire\Component;
 class SalesReport extends Component
 {
     public string $dateFrom;
+
     public string $dateTo;
 
     public function mount(): void

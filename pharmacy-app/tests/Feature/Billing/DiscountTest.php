@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Customer;
 use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Services\BillingService;
@@ -73,7 +74,7 @@ it('works with zero discount (backwards compatible)', function () {
 it('stores customer_id on invoice', function () {
     loginAs('Cajero');
 
-    $customer = \App\Models\Customer::create(['name' => 'Linked Customer', 'rtn' => '0801-TEST']);
+    $customer = Customer::create(['name' => 'Linked Customer', 'rtn' => '0801-TEST']);
     $product = Product::factory()->create(['price' => 50, 'stock' => 20]);
 
     $invoice = app(BillingService::class)->issueInvoice(

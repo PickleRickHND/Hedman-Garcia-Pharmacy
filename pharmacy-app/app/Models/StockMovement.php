@@ -13,10 +13,15 @@ class StockMovement extends Model
     public $timestamps = false;
 
     public const TYPE_SALE = 'sale';
+
     public const TYPE_PURCHASE = 'purchase';
+
     public const TYPE_RETURN = 'return';
+
     public const TYPE_VOID = 'void';
+
     public const TYPE_ADJUSTMENT = 'adjustment';
+
     public const TYPE_LOSS = 'loss';
 
     public const TYPES = [

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Invoice;
 use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Services\BillingService;
@@ -73,7 +74,7 @@ it('rolls back when stock is insufficient', function () {
     }
 
     expect($product->fresh()->stock)->toBe(2);
-    expect(\App\Models\Invoice::count())->toBe(0);
+    expect(Invoice::count())->toBe(0);
 });
 
 it('generates sequential invoice numbers', function () {

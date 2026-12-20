@@ -20,7 +20,9 @@ class Index extends Component
     use WithPagination;
 
     public float $openingAmount = 0;
+
     public ?string $flashMessage = null;
+
     public ?string $flashVariant = null;
 
     public function mount(): void

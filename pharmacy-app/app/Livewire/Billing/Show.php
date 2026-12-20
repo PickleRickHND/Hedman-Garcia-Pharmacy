@@ -17,9 +17,13 @@ use RuntimeException;
 class Show extends Component
 {
     public Invoice $invoice;
+
     public bool $showVoidModal = false;
+
     public string $voidReason = '';
+
     public ?string $flashMessage = null;
+
     public ?string $flashVariant = null;
 
     public function mount(Invoice $invoice): void
@@ -56,6 +60,7 @@ class Show extends Component
             $this->flashVariant = 'danger';
             $this->flashMessage = $e->getMessage();
             $this->showVoidModal = false;
+
             return;
         }
 

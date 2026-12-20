@@ -6,6 +6,7 @@ use App\Services\BillingService;
 use Database\Seeders\PaymentMethodSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\Sanctum;
 
 // ------------------------------------------------------------------
 // Subida de imagen en la API de productos
@@ -110,7 +111,7 @@ it('descarga el PDF de la factura con status 200', function () {
         paymentMethod: PaymentMethod::first(),
     );
 
-    Laravel\Sanctum\Sanctum::actingAs($admin);
+    Sanctum::actingAs($admin);
 
     $this->get("/api/invoices/{$invoice->id}/pdf")
         ->assertOk()

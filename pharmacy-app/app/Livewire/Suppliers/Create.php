@@ -15,11 +15,17 @@ use Livewire\Component;
 class Create extends Component
 {
     public string $name = '';
+
     public string $contact_name = '';
+
     public string $phone = '';
+
     public string $email = '';
+
     public string $address = '';
+
     public string $rtn = '';
+
     public string $notes = '';
 
     public function mount(): void

@@ -18,16 +18,27 @@ use Livewire\Component;
 class Create extends Component
 {
     public string $sku = '';
+
     public string $name = '';
+
     public string $description = '';
+
     public int $stock = 0;
+
     public string $price = '';
+
     public ?string $expiration_date = null;
+
     public string $presentation = '';
+
     public string $administration_form = '';
+
     public string $storage = '';
+
     public string $packaging = '';
+
     public ?int $category_id = null;
+
     public ?int $supplier_id = null;
 
     public function mount(): void
