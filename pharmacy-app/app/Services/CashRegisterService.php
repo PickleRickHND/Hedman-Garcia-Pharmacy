@@ -13,6 +13,15 @@ use RuntimeException;
 
 class CashRegisterService
 {
+    /**
+     * IDs de métodos de pago por nombre, cacheados por instancia del servicio. Un `static`
+     * sobrevivía entre peticiones de un mismo proceso (workers, suite de tests) y devolvía
+     * IDs de otra base, dejando el arqueo en cero.
+     *
+     * @var array<string, int|null>
+     */
+    private array $paymentMethodIds = [];
+
     public function open(User $user, float $openingAmount = 0): CashRegister
     {
         return DB::transaction(function () use ($user, $openingAmount): CashRegister {
@@ -79,12 +88,10 @@ class CashRegisterService
 
     private function getPaymentMethodId(string $name): ?int
     {
-        static $cache = [];
-
-        if (! isset($cache[$name])) {
-            $cache[$name] = PaymentMethod::where('name', $name)->value('id');
+        if (! array_key_exists($name, $this->paymentMethodIds)) {
+            $this->paymentMethodIds[$name] = PaymentMethod::where('name', $name)->value('id');
         }
 
-        return $cache[$name];
+        return $this->paymentMethodIds[$name];
     }
 }
