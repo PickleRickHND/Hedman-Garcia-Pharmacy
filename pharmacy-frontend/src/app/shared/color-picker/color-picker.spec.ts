@@ -30,7 +30,7 @@ describe('ColorPickerComponent', () => {
 
   it('emite el hex al editar un canal RGB (CVA write)', () => {
     cmp.writeValue('#000000');
-    const onChange = jasmine.createSpy('onChange');
+    const onChange = vi.fn().mockName('onChange');
     const emitted: string[] = [];
     cmp.registerOnChange(onChange);
     cmp.valueChange.subscribe((v) => emitted.push(v));
@@ -45,7 +45,7 @@ describe('ColorPickerComponent', () => {
   });
 
   it('actualiza desde el input hex cuando es válido', () => {
-    const onChange = jasmine.createSpy('onChange');
+    const onChange = vi.fn().mockName('onChange');
     cmp.registerOnChange(onChange);
     const input = document.createElement('input');
     input.value = '#abcdef';
@@ -56,7 +56,7 @@ describe('ColorPickerComponent', () => {
 
   it('ignora un hex inválido sin emitir', () => {
     cmp.writeValue('#12a594');
-    const onChange = jasmine.createSpy('onChange');
+    const onChange = vi.fn().mockName('onChange');
     cmp.registerOnChange(onChange);
     const input = document.createElement('input');
     input.value = 'noesuncolor';
@@ -81,16 +81,16 @@ describe('ColorPickerComponent', () => {
   });
 
   it('abre y cierra el panel', () => {
-    expect(cmp.open()).toBeFalse();
+    expect(cmp.open()).toBe(false);
     cmp.toggle();
-    expect(cmp.open()).toBeTrue();
+    expect(cmp.open()).toBe(true);
     cmp.closePanel();
-    expect(cmp.open()).toBeFalse();
+    expect(cmp.open()).toBe(false);
   });
 
   it('setDisabledState bloquea la apertura', () => {
     cmp.setDisabledState(true);
     cmp.toggle();
-    expect(cmp.open()).toBeFalse();
+    expect(cmp.open()).toBe(false);
   });
 });

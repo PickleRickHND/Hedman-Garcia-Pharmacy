@@ -1,7 +1,11 @@
 <?php
 
+use App\Livewire\Suppliers\Create;
+use App\Livewire\Suppliers\Edit;
+use App\Livewire\Suppliers\Index;
 use App\Models\Product;
 use App\Models\Supplier;
+use Livewire\Livewire;
 
 it('allows admin to view suppliers page', function () {
     loginAs('Administrador');
@@ -20,7 +24,7 @@ it('blocks non-admin from suppliers page', function () {
 it('allows admin to create a supplier', function () {
     loginAs('Administrador');
 
-    \Livewire\Livewire::test(\App\Livewire\Suppliers\Create::class)
+    Livewire::test(Create::class)
         ->set('name', 'Proveedor Test')
         ->set('phone', '2222-3333')
         ->set('email', 'test@proveedor.hn')
@@ -34,7 +38,7 @@ it('allows admin to create a supplier', function () {
 it('validates required name on create', function () {
     loginAs('Administrador');
 
-    \Livewire\Livewire::test(\App\Livewire\Suppliers\Create::class)
+    Livewire::test(Create::class)
         ->set('name', '')
         ->call('save')
         ->assertHasErrors('name');
@@ -45,7 +49,7 @@ it('allows admin to edit a supplier', function () {
 
     $supplier = Supplier::create(['name' => 'Original']);
 
-    \Livewire\Livewire::test(\App\Livewire\Suppliers\Edit::class, ['supplier' => $supplier])
+    Livewire::test(Edit::class, ['supplier' => $supplier])
         ->set('name', 'Actualizado')
         ->set('phone', '9999-0000')
         ->call('save')
@@ -61,7 +65,7 @@ it('allows admin to toggle supplier active status', function () {
 
     $supplier = Supplier::create(['name' => 'Toggle Test', 'is_active' => true]);
 
-    \Livewire\Livewire::test(\App\Livewire\Suppliers\Index::class)
+    Livewire::test(Index::class)
         ->call('toggleActive', $supplier->id);
 
     expect($supplier->fresh()->is_active)->toBeFalse();
@@ -73,7 +77,7 @@ it('allows admin to delete a supplier and nullifies products', function () {
     $supplier = Supplier::create(['name' => 'Borrar']);
     $product = Product::factory()->create(['supplier_id' => $supplier->id]);
 
-    \Livewire\Livewire::test(\App\Livewire\Suppliers\Index::class)
+    Livewire::test(Index::class)
         ->call('delete', $supplier->id);
 
     $this->assertDatabaseMissing('suppliers', ['id' => $supplier->id]);
@@ -86,7 +90,7 @@ it('shows product count per supplier', function () {
     $supplier = Supplier::create(['name' => 'Con Productos']);
     Product::factory()->count(5)->create(['supplier_id' => $supplier->id]);
 
-    \Livewire\Livewire::test(\App\Livewire\Suppliers\Index::class)
+    Livewire::test(Index::class)
         ->assertSee('Con Productos')
         ->assertSee('5');
 });

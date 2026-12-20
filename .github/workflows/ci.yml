@@ -1,0 +1,341 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [production]
+  push:
+    branches: [production]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # PHP mínimo que declara pharmacy-app/composer.json (^8.4.1).
+  PHP_VERSION: '8.4'
+  PHP_EXTENSIONS: mbstring, intl, gd, zip, bcmath, pdo_sqlite, pdo_mysql
+  COMPOSER_NO_INTERACTION: '1'
+  NG_CLI_ANALYTICS: 'false'
+
+jobs:
+  # Pint, auditorías y la suite de Pest con SQLite en memoria (la configuración de phpunit.xml).
+  backend:
+    name: Backend (SQLite)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: pharmacy-app
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+          tools: composer:v2
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: pharmacy-app/.nvmrc
+          cache: npm
+          cache-dependency-path: pharmacy-app/package-lock.json
+
+      - name: Ubicar la caché de Composer
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v5
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-php${{ env.PHP_VERSION }}-${{ hashFiles('pharmacy-app/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-php${{ env.PHP_VERSION }}-
+
+      - name: Validar composer.json y el lock
+        run: composer validate --no-check-publish
+
+      - name: Instalar dependencias PHP
+        run: composer install --prefer-dist --no-progress
+
+      - name: Auditoría Composer
+        run: composer audit --locked
+
+      - name: Auditoría Composer del sistema legacy (raíz)
+        working-directory: .
+        run: composer audit --locked
+
+      - name: Sintaxis PHP (php -l)
+        shell: bash
+        run: |
+          find app bootstrap config database routes tests -name '*.php' -print0 \
+            | xargs -0 -n1 -P4 php -l \
+            | { grep -v '^No syntax errors detected' || true; }
+
+      - name: Estilo (Pint)
+        run: ./vendor/bin/pint --test
+
+      - name: Instalar dependencias npm (assets de Livewire)
+        run: npm ci
+
+      - name: Auditoría npm
+        run: npm audit
+
+      - name: Build de assets (Vite)
+        run: npm run build
+
+      - name: Preparar .env de CI
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Rutas de la API
+        run: php artisan route:list --path=api
+
+      - name: Pest (SQLite en memoria)
+        run: php artisan test
+
+  # La misma suite contra el motor de producción (MySQL 8.0): FKs, decimales y auto-incrementos reales.
+  backend-mysql:
+    name: Backend (MySQL 8.0)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: pharmacy-app
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: pharmacy_testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: pharmacy_testing
+      DB_USERNAME: root
+      DB_PASSWORD: root
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+          tools: composer:v2
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: pharmacy-app/.nvmrc
+          cache: npm
+          cache-dependency-path: pharmacy-app/package-lock.json
+
+      - name: Ubicar la caché de Composer
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v5
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-php${{ env.PHP_VERSION }}-${{ hashFiles('pharmacy-app/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-php${{ env.PHP_VERSION }}-
+
+      - name: Instalar dependencias PHP
+        run: composer install --prefer-dist --no-progress
+
+      - name: Build de assets (Vite)
+        run: |
+          npm ci
+          npm run build
+
+      - name: Preparar .env de CI
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Pest (MySQL 8.0)
+        run: php artisan test
+
+  # Auditoría, build de producción y unit (Vitest) del frontend Angular.
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: pharmacy-frontend
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: pharmacy-frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: pharmacy-frontend/package-lock.json
+
+      - name: Instalar dependencias npm
+        run: npm ci
+
+      - name: Auditoría npm
+        run: npm audit
+
+      - name: Build de producción
+        run: npm run build
+
+      - name: Unit (Vitest)
+        run: npm run test:unit
+
+  # Flujos críticos con la API Laravel (:8001) y Angular (:4200) levantados por playwright.config.ts.
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: pharmacy_e2e
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: pharmacy_e2e
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+          tools: composer:v2
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: pharmacy-frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: |
+            pharmacy-app/package-lock.json
+            pharmacy-frontend/package-lock.json
+
+      - name: Ubicar la caché de Composer
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v5
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-php${{ env.PHP_VERSION }}-${{ hashFiles('pharmacy-app/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-php${{ env.PHP_VERSION }}-
+
+      - name: Backend - dependencias, assets y base E2E
+        working-directory: pharmacy-app
+        run: |
+          composer install --prefer-dist --no-progress
+          npm ci
+          npm run build
+          cp .env.example .env
+          php artisan key:generate
+          php artisan migrate --seed --force
+
+      - name: Frontend - dependencias
+        working-directory: pharmacy-frontend
+        run: npm ci
+
+      - name: Versión de Playwright
+        id: playwright
+        working-directory: pharmacy-frontend
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Instalar Chromium de Playwright
+        working-directory: pharmacy-frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E (Playwright)
+        working-directory: pharmacy-frontend
+        run: npm run e2e
+
+      - name: Subir evidencias del fallo
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-evidencias
+          path: |
+            pharmacy-frontend/test-results/
+            pharmacy-app/storage/logs/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # Secretos en los commits nuevos (el historial previo tiene falsos positivos en vendor/ de terceros).
+  secrets:
+    name: Secretos (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Instalar gitleaks (binario con SHA-256 fijado)
+        run: |
+          archivo="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$archivo" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archivo}"
+          echo "${GITLEAKS_SHA256}  ${archivo}" | sha256sum --check --strict
+          tar -xzf "$archivo" gitleaks
+
+      - name: Escanear los commits del PR o del push
+        env:
+          EVENTO: ${{ github.event_name }}
+          BASE_PR: ${{ github.event.pull_request.base.sha }}
+          HEAD_PR: ${{ github.event.pull_request.head.sha }}
+          ANTES: ${{ github.event.before }}
+        run: |
+          if [ "$EVENTO" = "pull_request" ]; then
+            rango="${BASE_PR}..${HEAD_PR}"
+          elif [ -n "$ANTES" ] && [ "$ANTES" != "0000000000000000000000000000000000000000" ]; then
+            rango="${ANTES}..${GITHUB_SHA}"
+          else
+            rango="-1 ${GITHUB_SHA}"
+          fi
+          echo "Rango: ${rango}"
+          ./gitleaks git --no-banner --redact --log-opts="${rango}" .

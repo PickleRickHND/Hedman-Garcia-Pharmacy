@@ -14,6 +14,8 @@ beforeEach(function () {
 function createTestInvoice(User $seller, ?string $customerName = null): Invoice
 {
     $product = Product::factory()->create(['stock' => 100, 'price' => 100]);
+    // El kardex registra auth()->id(): en producción quien factura siempre es el usuario autenticado.
+    test()->actingAs($seller);
 
     return app(BillingService::class)->issueInvoice(
         seller: $seller,

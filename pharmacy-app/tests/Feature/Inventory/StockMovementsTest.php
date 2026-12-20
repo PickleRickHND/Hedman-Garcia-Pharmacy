@@ -1,17 +1,19 @@
 <?php
 
+use App\Livewire\Inventory\StockMovements;
 use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Models\StockMovement;
 use App\Services\BillingService;
 use App\Services\InventoryService;
 use Database\Seeders\PaymentMethodSeeder;
+use Livewire\Livewire;
 
 it('creates a stock movement on adjustStock', function () {
     $user = loginAs('Administrador');
     $product = Product::factory()->create(['stock' => 50]);
 
-    $service = new InventoryService();
+    $service = new InventoryService;
     $service->adjustStock($product, -5, StockMovement::TYPE_SALE, 'invoice', 1, 'test sale');
 
     $movement = StockMovement::latest('id')->first();
@@ -31,7 +33,7 @@ it('creates movements on increment and decrement', function () {
     loginAs('Cajero');
     $product = Product::factory()->create(['stock' => 20]);
 
-    $service = new InventoryService();
+    $service = new InventoryService;
     $service->increment($product, 10, StockMovement::TYPE_PURCHASE, null, null, 'reposicion test');
     $service->decrement($product, 3, StockMovement::TYPE_SALE, null, null, 'venta test');
 
@@ -88,11 +90,11 @@ it('filters movements by type', function () {
     loginAs('Administrador');
     $product = Product::factory()->create(['stock' => 100]);
 
-    $service = new InventoryService();
+    $service = new InventoryService;
     $service->decrement($product, 5, StockMovement::TYPE_SALE);
     $service->increment($product, 10, StockMovement::TYPE_PURCHASE);
 
-    $component = \Livewire\Livewire::test(\App\Livewire\Inventory\StockMovements::class)
+    $component = Livewire::test(StockMovements::class)
         ->set('typeFilter', 'sale');
 
     // La tabla solo debe tener movimientos de tipo 'sale', no 'purchase'

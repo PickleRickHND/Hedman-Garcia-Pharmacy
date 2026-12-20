@@ -6,6 +6,7 @@ use App\Services\BillingService;
 use Database\Seeders\PaymentMethodSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\Sanctum;
 
 // ------------------------------------------------------------------
 // Subida de imagen en la API de productos
@@ -86,6 +87,7 @@ it('rechaza un archivo que no es imagen', function () {
 it('guarda el snapshot de la imagen del producto en el item de factura', function () {
     $this->seed(PaymentMethodSeeder::class);
     $seller = createUserWithRole('Cajero');
+    $this->actingAs($seller);
     $product = Product::factory()->create(['stock' => 10, 'image_path' => 'products/sku-test.png']);
 
     $invoice = app(BillingService::class)->issueInvoice(
@@ -101,6 +103,7 @@ it('guarda el snapshot de la imagen del producto en el item de factura', functio
 it('descarga el PDF de la factura con status 200', function () {
     $this->seed(PaymentMethodSeeder::class);
     $admin = createUserWithRole('Administrador');
+    $this->actingAs($admin);
     $product = Product::factory()->create(['stock' => 10, 'image_path' => 'products/sku-test.png']);
 
     $invoice = app(BillingService::class)->issueInvoice(
@@ -110,7 +113,7 @@ it('descarga el PDF de la factura con status 200', function () {
         paymentMethod: PaymentMethod::first(),
     );
 
-    Laravel\Sanctum\Sanctum::actingAs($admin);
+    Sanctum::actingAs($admin);
 
     $this->get("/api/invoices/{$invoice->id}/pdf")
         ->assertOk()

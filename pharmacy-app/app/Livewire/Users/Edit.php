@@ -19,10 +19,15 @@ use Spatie\Permission\Models\Role;
 class Edit extends Component
 {
     public User $user;
+
     public string $name = '';
+
     public string $email = '';
+
     public string $role = '';
+
     public string $password = '';
+
     public string $password_confirmation = '';
 
     public function mount(User $user): void
@@ -54,7 +59,7 @@ class Edit extends Component
             'email' => $validated['email'],
         ];
 
-        if (!empty($validated['password'])) {
+        if (! empty($validated['password'])) {
             $updates['password'] = Hash::make($validated['password']);
             $updates['must_change_password'] = false;
         }

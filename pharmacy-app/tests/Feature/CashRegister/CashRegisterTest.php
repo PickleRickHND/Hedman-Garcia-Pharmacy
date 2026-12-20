@@ -1,8 +1,10 @@
 <?php
 
+use App\Livewire\CashRegister\Index;
 use App\Models\CashRegister;
 use App\Services\CashRegisterService;
 use Database\Seeders\PaymentMethodSeeder;
+use Livewire\Livewire;
 
 beforeEach(function () {
     $this->seed(PaymentMethodSeeder::class);
@@ -64,7 +66,7 @@ it('guest cannot view cash register page', function () {
 it('can open register via Livewire', function () {
     loginAs('Cajero');
 
-    \Livewire\Livewire::test(\App\Livewire\CashRegister\Index::class)
+    Livewire::test(Index::class)
         ->set('openingAmount', 300)
         ->call('openRegister')
         ->assertHasNoErrors();

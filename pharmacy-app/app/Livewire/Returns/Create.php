@@ -18,9 +18,13 @@ use RuntimeException;
 class Create extends Component
 {
     public Invoice $invoice;
+
     public string $reason = '';
+
     public array $returnItems = [];
+
     public ?string $flashMessage = null;
+
     public ?string $flashVariant = null;
 
     public function mount(Invoice $invoice): void
@@ -68,6 +72,7 @@ class Create extends Component
         if (empty($items)) {
             $this->flashVariant = 'danger';
             $this->flashMessage = 'Selecciona al menos un producto con cantidad > 0.';
+
             return;
         }
 
@@ -81,6 +86,7 @@ class Create extends Component
         } catch (RuntimeException $e) {
             $this->flashVariant = 'danger';
             $this->flashMessage = $e->getMessage();
+
             return;
         }
 

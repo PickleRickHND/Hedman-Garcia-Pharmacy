@@ -35,6 +35,7 @@ class Index extends Component
     public string $sortDirection = 'asc';
 
     public ?string $flashMessage = null;
+
     public ?string $flashVariant = null;
 
     public function mount(): void

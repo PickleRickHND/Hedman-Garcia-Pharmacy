@@ -1,7 +1,9 @@
 <?php
 
+use App\Livewire\Categories\Index;
 use App\Models\Category;
 use App\Models\Product;
+use Livewire\Livewire;
 
 it('allows admin to view categories page', function () {
     loginAs('Administrador');
@@ -20,7 +22,7 @@ it('blocks non-admin from categories page', function () {
 it('allows admin to create a category', function () {
     loginAs('Administrador');
 
-    \Livewire\Livewire::test(\App\Livewire\Categories\Index::class)
+    Livewire::test(Index::class)
         ->set('name', 'Analgesicos')
         ->set('description', 'Para el dolor')
         ->set('color', '#ef4444')
@@ -38,7 +40,7 @@ it('validates unique category name', function () {
 
     Category::create(['name' => 'Duplicada', 'color' => '#000000']);
 
-    \Livewire\Livewire::test(\App\Livewire\Categories\Index::class)
+    Livewire::test(Index::class)
         ->set('name', 'Duplicada')
         ->call('save')
         ->assertHasErrors('name');
@@ -49,7 +51,7 @@ it('allows admin to update a category', function () {
 
     $category = Category::create(['name' => 'Vieja', 'color' => '#000000']);
 
-    \Livewire\Livewire::test(\App\Livewire\Categories\Index::class)
+    Livewire::test(Index::class)
         ->call('startEdit', $category->id)
         ->set('editName', 'Nueva')
         ->set('editColor', '#ff0000')
@@ -65,7 +67,7 @@ it('allows admin to delete a category and nullifies products', function () {
     $category = Category::create(['name' => 'Borrar', 'color' => '#000000']);
     $product = Product::factory()->create(['category_id' => $category->id]);
 
-    \Livewire\Livewire::test(\App\Livewire\Categories\Index::class)
+    Livewire::test(Index::class)
         ->call('delete', $category->id);
 
     $this->assertDatabaseMissing('categories', ['id' => $category->id]);
@@ -78,7 +80,7 @@ it('shows product count per category', function () {
     $category = Category::create(['name' => 'Con productos', 'color' => '#000000']);
     Product::factory()->count(3)->create(['category_id' => $category->id]);
 
-    \Livewire\Livewire::test(\App\Livewire\Categories\Index::class)
+    Livewire::test(Index::class)
         ->assertSee('Con productos')
         ->assertSee('3');
 });

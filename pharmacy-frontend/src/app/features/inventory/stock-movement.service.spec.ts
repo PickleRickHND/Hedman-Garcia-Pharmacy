@@ -35,7 +35,7 @@ describe('StockMovementService', () => {
     service.list({ product_id: null }).subscribe();
 
     const req = httpMock.expectOne((r) => r.url === `${base}/stock-movements`);
-    expect(req.request.params.has('product_id')).toBeFalse();
+    expect(req.request.params.has('product_id')).toBe(false);
     expect(req.request.params.get('per_page')).toBe('20');
     req.flush({ data: [], links: {}, meta: {} });
   });

@@ -13,7 +13,7 @@ Backend principal del sistema de farmacia. Laravel concentra autenticación, aut
 | Capa | Tecnología |
 | --- | --- |
 | Runtime | PHP 8.4.1 o superior |
-| Framework | Laravel 13.35 |
+| Framework | Laravel 13.48 |
 | Autenticación | Sanctum 4.3 |
 | Roles | spatie/laravel-permission 8.3 |
 | UI transitoria | Livewire 4.4 y Volt 1.11 |
@@ -44,7 +44,7 @@ composer audit --locked
 npm audit
 ```
 
-Las pruebas usan SQLite en memoria y no modifican MySQL. La configuración mantiene serialización PHP para preservar sesiones existentes y bloquea la deserialización de clases arbitrarias desde caché.
+Las pruebas usan SQLite en memoria y no modifican MySQL; necesitan el manifest de Vite (`npm ci && npm run build`). El CI corre además la misma suite contra MySQL 8.0. La configuración mantiene serialización PHP para preservar sesiones existentes y bloquea la deserialización de clases arbitrarias desde caché.
 
 ## Arquitectura
 

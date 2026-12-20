@@ -7,6 +7,7 @@ error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 /*
@@ -51,7 +52,7 @@ function loginAs(string $role): User
 function apiAs(string $role, array $attributes = []): User
 {
     $user = createUserWithRole($role, $attributes);
-    Laravel\Sanctum\Sanctum::actingAs($user);
+    Sanctum::actingAs($user);
 
     return $user;
 }

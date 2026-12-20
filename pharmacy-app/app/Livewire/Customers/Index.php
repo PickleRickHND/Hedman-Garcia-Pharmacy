@@ -22,6 +22,7 @@ class Index extends Component
     public string $search = '';
 
     public ?string $flashMessage = null;
+
     public ?string $flashVariant = null;
 
     public function mount(): void

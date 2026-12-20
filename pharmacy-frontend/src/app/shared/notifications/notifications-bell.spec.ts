@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
+import type { Mock } from 'vitest';
 import { Alert } from '../../core/models/notification.model';
 import { NotificationsBell } from './notifications-bell';
 import { NotificationService } from './notification.service';
@@ -9,14 +10,14 @@ import { NotificationService } from './notification.service';
 describe('NotificationsBell', () => {
   let fixture: ComponentFixture<NotificationsBell>;
   let cmp: NotificationsBell;
-  let router: jasmine.SpyObj<Router>;
+  let router: { navigate: Mock };
   const alerts = signal<Alert[]>([]);
   const count = signal(0);
 
   beforeEach(() => {
     alerts.set([]);
     count.set(0);
-    router = jasmine.createSpyObj<Router>('Router', ['navigate']);
+    router = { navigate: vi.fn().mockName('Router.navigate') };
 
     TestBed.configureTestingModule({
       imports: [NotificationsBell],
@@ -73,7 +74,7 @@ describe('NotificationsBell', () => {
   it('navega al catálogo filtrado según el tipo de alerta', () => {
     cmp.go({ type: 'expired', label: 'Vencidos: 1 producto', count: 1, variant: 'danger' });
     expect(router.navigate).toHaveBeenCalledWith(['/products'], { queryParams: { expired: 1 } });
-    expect(cmp.open()).toBeFalse();
+    expect(cmp.open()).toBe(false);
   });
 
   it('navega a caja cuando la alerta es cash_closed', () => {
@@ -87,7 +88,7 @@ describe('NotificationsBell', () => {
     cmp.toggle();
     cmp.go({ type: 'low_stock', label: 'Stock bajo: 2 productos', count: 2, variant: 'warning' });
     expect(router.navigate).toHaveBeenCalledWith(['/products'], { queryParams: { low_stock: 1 } });
-    expect(cmp.open()).toBeFalse();
+    expect(cmp.open()).toBe(false);
     // La alerta sigue vigente: el componente no la descarta, solo se quita
     // cuando el backend deja de reportarla en el siguiente refresco.
     expect(alerts().length).toBe(1);
@@ -98,7 +99,7 @@ describe('NotificationsBell', () => {
     count.set(3);
     cmp.toggle(); // abre
     cmp.toggle(); // cierra
-    expect(cmp.open()).toBeFalse();
+    expect(cmp.open()).toBe(false);
     expect(cmp['service'].count()).toBe(3);
   });
 });

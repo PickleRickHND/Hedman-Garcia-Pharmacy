@@ -35,8 +35,11 @@ class Index extends Component
     public string $sortDirection = 'asc';
 
     public ?string $flashMessage = null;
+
     public ?string $flashVariant = null;
+
     public ?string $generatedPassword = null;
+
     public ?int $generatedPasswordUserId = null;
 
     public function mount(): void
@@ -73,6 +76,7 @@ class Index extends Component
         if ($user->id === auth()->id()) {
             $this->flashVariant = 'danger';
             $this->flashMessage = 'No puedes resetear tu propia contraseña desde esta pantalla.';
+
             return;
         }
 
@@ -96,6 +100,7 @@ class Index extends Component
         if ($userId === auth()->id()) {
             $this->flashVariant = 'danger';
             $this->flashMessage = 'No puedes eliminar tu propia cuenta.';
+
             return;
         }
 

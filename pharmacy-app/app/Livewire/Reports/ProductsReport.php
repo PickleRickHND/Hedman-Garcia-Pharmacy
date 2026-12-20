@@ -18,8 +18,11 @@ use Livewire\Component;
 class ProductsReport extends Component
 {
     public string $dateFrom;
+
     public string $dateTo;
+
     public string $sortBy = 'quantity';
+
     public int $limit = 10;
 
     public function mount(): void

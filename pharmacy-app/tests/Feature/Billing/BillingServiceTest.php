@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Invoice;
 use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Services\BillingService;
@@ -11,6 +12,8 @@ beforeEach(function () {
 
 it('issues an invoice and decrements stock atomically', function () {
     $seller = createUserWithRole('Cajero');
+    // El kardex registra auth()->id(): en producción quien factura siempre es el usuario autenticado.
+    $this->actingAs($seller);
     $productA = Product::factory()->create(['price' => 100, 'stock' => 50]);
     $productB = Product::factory()->create(['price' => 50, 'stock' => 30]);
     $method = PaymentMethod::first();
@@ -73,11 +76,13 @@ it('rolls back when stock is insufficient', function () {
     }
 
     expect($product->fresh()->stock)->toBe(2);
-    expect(\App\Models\Invoice::count())->toBe(0);
+    expect(Invoice::count())->toBe(0);
 });
 
 it('generates sequential invoice numbers', function () {
     $seller = createUserWithRole('Cajero');
+    // El kardex registra auth()->id(): en producción quien factura siempre es el usuario autenticado.
+    $this->actingAs($seller);
     $product = Product::factory()->create(['stock' => 100, 'price' => 10]);
     $method = PaymentMethod::first();
 

@@ -15,15 +15,21 @@ use Livewire\Component;
 class Index extends Component
 {
     public string $name = '';
+
     public string $description = '';
+
     public string $color = '#6b7280';
 
     public ?int $editingId = null;
+
     public string $editName = '';
+
     public string $editDescription = '';
+
     public string $editColor = '#6b7280';
 
     public ?string $flashMessage = null;
+
     public ?string $flashVariant = null;
 
     public function mount(): void

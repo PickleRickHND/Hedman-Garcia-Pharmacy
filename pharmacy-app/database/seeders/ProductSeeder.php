@@ -26,7 +26,7 @@ class ProductSeeder extends Seeder
             ['SKU111', 'Cetirizina 10mg',         'Antihistaminico para rinitis alergica',                           100,  68.00, '2027-01-12', 'Tableta 10mg',   'Oral',     'Temperatura ambiente', 'Caja 10 und'],
             ['SKU112', 'Ranitidina 150mg',        'Antiacido antagonista H2',                                          0,  85.00, '2026-09-30', 'Tableta 150mg',  'Oral',     'Lugar seco',           'Caja 20 und'],
             ['SKU113', 'Ciprofloxacina 500mg',    'Antibiotico de amplio espectro',                                   40, 210.00, '2027-03-08', 'Tableta 500mg',  'Oral',     'Temperatura ambiente', 'Caja 10 und'],
-            ['SKU114', 'Paracetamol Jarabe',      'Analgesico pediatrico sabor fresa',                                55,  95.00, '2026-07-15', 'Jarabe 120ml',   'Oral',     'Refrigerar tras abrir','Frasco'],
+            ['SKU114', 'Paracetamol Jarabe',      'Analgesico pediatrico sabor fresa',                                55,  95.00, '2026-07-15', 'Jarabe 120ml',   'Oral',     'Refrigerar tras abrir', 'Frasco'],
             ['SKU115', 'Aspirina 100mg',          'Antiagregante plaquetario en dosis baja',                         200,  40.00, '2027-11-20', 'Tableta 100mg',  'Oral',     'Temperatura ambiente', 'Caja 30 und'],
             ['SKU116', 'Dexametasona 4mg',        'Corticoide sistemico antiinflamatorio',                             5, 180.00, '2026-12-01', 'Tableta 4mg',    'Oral',     'Temperatura ambiente', 'Caja 20 und'],
             ['SKU117', 'Clotrimazol Crema 1%',    'Antimicotico topico',                                              35, 125.00, '2027-02-28', 'Crema tubo 30g', 'Topica',   'Temperatura ambiente', 'Tubo'],

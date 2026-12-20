@@ -1,6 +1,11 @@
 <?php
 
+use App\Livewire\Billing\NewInvoice;
+use App\Livewire\Customers\Create;
+use App\Livewire\Customers\Edit;
+use App\Livewire\Customers\Index;
 use App\Models\Customer;
+use Livewire\Livewire;
 
 it('allows admin to view customers page', function () {
     loginAs('Administrador');
@@ -20,7 +25,7 @@ it('blocks guest from customers page', function () {
 it('allows cashier to create a customer', function () {
     loginAs('Cajero');
 
-    \Livewire\Livewire::test(\App\Livewire\Customers\Create::class)
+    Livewire::test(Create::class)
         ->set('name', 'Juan Perez')
         ->set('rtn', '0801-1990-12345')
         ->set('phone', '9999-0000')
@@ -36,7 +41,7 @@ it('validates unique RTN', function () {
 
     Customer::create(['name' => 'Existente', 'rtn' => 'DUPLICADO']);
 
-    \Livewire\Livewire::test(\App\Livewire\Customers\Create::class)
+    Livewire::test(Create::class)
         ->set('name', 'Nuevo')
         ->set('rtn', 'DUPLICADO')
         ->call('save')
@@ -48,7 +53,7 @@ it('allows editing a customer', function () {
 
     $customer = Customer::create(['name' => 'Original']);
 
-    \Livewire\Livewire::test(\App\Livewire\Customers\Edit::class, ['customer' => $customer])
+    Livewire::test(Edit::class, ['customer' => $customer])
         ->set('name', 'Actualizado')
         ->set('phone', '8888-7777')
         ->call('save')
@@ -73,7 +78,7 @@ it('allows admin to delete a customer', function () {
 
     $customer = Customer::create(['name' => 'Borrar']);
 
-    \Livewire\Livewire::test(\App\Livewire\Customers\Index::class)
+    Livewire::test(Index::class)
         ->call('delete', $customer->id);
 
     $this->assertSoftDeleted('customers', ['id' => $customer->id]);
@@ -84,7 +89,7 @@ it('autocompletes customer in POS', function () {
 
     Customer::create(['name' => 'Maria Garcia', 'rtn' => '0801-2000-99999']);
 
-    \Livewire\Livewire::test(\App\Livewire\Billing\NewInvoice::class)
+    Livewire::test(NewInvoice::class)
         ->set('customerSearch', 'Maria')
         ->assertSee('Maria Garcia');
 });
