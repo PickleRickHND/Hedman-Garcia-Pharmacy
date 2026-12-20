@@ -49,6 +49,10 @@ export default defineConfig({
       url: 'http://localhost:8001/up',
       reuseExistingServer: !isCI,
       timeout: 120_000,
+      // `artisan serve` (Laravel 13.48+) arranca `php -S` en su propio grupo de procesos. El
+      // SIGKILL por defecto de Playwright lo dejaba huérfano con el stdout abierto y la corrida
+      // no terminaba; con SIGTERM, `artisan serve` apaga el servidor y sus workers.
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 15_000 },
     },
     {
       // Frontend Angular con la configuración e2e (API → :8001).
