@@ -8,11 +8,12 @@
 
 Sistema de gestión para farmacias que evoluciona desde una aplicación PHP legacy hacia una arquitectura desacoplada con API REST en Laravel y una SPA en Angular. El backend centraliza reglas de negocio y autorización; el frontend ofrece una interfaz modular para los flujos operativos.
 
+[![CI](https://github.com/PickleRickHND/Hedman-Garcia-Pharmacy/actions/workflows/ci.yml/badge.svg?branch=production)](https://github.com/PickleRickHND/Hedman-Garcia-Pharmacy/actions/workflows/ci.yml)
 [![PHP](https://img.shields.io/badge/PHP-8.4+-777BB4?logo=php)](https://www.php.net/)
-[![Laravel](https://img.shields.io/badge/Laravel-13.29-FF2D20?logo=laravel)](https://laravel.com/)
+[![Laravel](https://img.shields.io/badge/Laravel-13.48-FF2D20?logo=laravel)](https://laravel.com/)
 [![Sanctum](https://img.shields.io/badge/Sanctum-4.3-FF2D20?logo=laravel)](https://laravel.com/docs/13.x/sanctum)
 [![Node.js](https://img.shields.io/badge/Node.js-24_LTS-5FA04E?logo=nodedotjs)](https://nodejs.org/)
-[![Angular](https://img.shields.io/badge/Angular-22.1-DD0031?logo=angular)](https://angular.dev/)
+[![Angular](https://img.shields.io/badge/Angular-22.3-DD0031?logo=angular)](https://angular.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 [![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql)](https://www.mysql.com/)
 [![Playwright](https://img.shields.io/badge/E2E-Playwright-2EAD33?logo=playwright)](https://playwright.dev/)
@@ -67,23 +68,23 @@ La dirección vigente es Laravel como API headless y Angular como SPA. Las vista
 | Capa                | Tecnología                  |
 | ------------------- | --------------------------- |
 | Runtime             | PHP 8.4.1 o superior        |
-| Framework           | Laravel 13.35               |
+| Framework           | Laravel 13.48               |
 | API y autenticación | REST + Laravel Sanctum 4.3  |
 | Autorización        | spatie/laravel-permission 8 |
 | Persistencia        | MySQL y Eloquent ORM        |
 | Documentos          | dompdf 3                    |
-| Pruebas             | Pest 5                      |
+| Pruebas             | Pest 5 (SQLite y MySQL 8.0) |
 
 ### Frontend
 
 | Capa         | Tecnología                     |
 | ------------ | ------------------------------ |
 | Runtime      | Node.js 24 LTS y npm 11         |
-| Framework    | Angular 22.2 standalone        |
+| Framework    | Angular 22.3 standalone        |
 | Lenguaje     | TypeScript 6.0                 |
 | Reactividad  | Signals y RxJS 7.8             |
 | Estilos      | SCSS con sistema visual propio |
-| Unit testing | Karma 6.4 + Jasmine 6.3        |
+| Unit testing | Vitest 5.1 + jsdom             |
 | E2E          | Playwright 1.64                |
 
 ## Arquitectura
@@ -198,9 +199,11 @@ NG_CLI_ANALYTICS=false npm run test:unit
 npm run e2e
 ```
 
-La cobertura incluye pruebas de API, servicios de dominio, componentes Angular y flujos críticos de login, inventario y facturación.
+La cobertura incluye pruebas de API (autenticación, rate limiting del login, matriz de autorización por rol y montos exactos de facturas, devoluciones y arqueo), servicios de dominio, componentes Angular y flujos críticos de login, inventario y facturación.
 
-Estado verificado: 222 pruebas backend, 59 unitarias Angular y 6 escenarios E2E, con auditorías Composer y npm en cero.
+El CI (`.github/workflows/ci.yml`) corre en cada PR y push a `production`: la suite backend con SQLite y contra MySQL 8.0, auditorías Composer y npm, Pint, build y unit del frontend, E2E con Playwright y gitleaks.
+
+Estado verificado: 305 pruebas backend (SQLite y MySQL 8.0), 59 unitarias Angular y 6 escenarios E2E, con auditorías Composer y npm en cero.
 
 ## Documentación
 
